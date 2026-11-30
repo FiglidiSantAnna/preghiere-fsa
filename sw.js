@@ -1,5 +1,5 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
-const CACHE="preghiere-fsa-v11";
+const CACHE="preghiere-fsa-v12";
 const FILES=["./","./index.html","./manifest.json","./terza-it.js","./terza-pt.js","./terza-es.js","./terza-en.js",
  "./icons/icon-72.png","./icons/icon-96.png","./icons/icon-128.png","./icons/icon-144.png",
  "./icons/icon-152.png","./icons/icon-167.png","./icons/icon-180.png","./icons/icon-192.png",

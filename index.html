@@ -13169,6 +13169,7 @@ window.addEventListener("beforeinstallprompt",e=>{
     return w===0?TOS(kk):TOS(kk)+w;
   }
   window.__terzaIndice=indice;
+  window.__terzaLabel=function(lg,i){var v=voce(lg,i);return v?v.tit:null;};
   function caricaLingua(lg,cb){
     window.__TERZA=window.__TERZA||{};
     if(window.__TERZA[lg]){cb();return;}
@@ -13176,10 +13177,25 @@ window.addEventListener("beforeinstallprompt",e=>{
     document.head.appendChild(s);
   }
   function oggiIdx(){var d=new Date();return indice(d.getFullYear(),d.getMonth()+1,d.getDate());}
+  var ET={
+    it:{p:"della ",sun:/Domenica/,wk:"settimana",ash:function(d){return d+" dopo le Ceneri";},oct:function(d){return d+" dell’ottava di Pasqua";},king:"34ª settimana del Tempo Ordinario",ord:function(x){return x;}},
+    pt:{p:"da ",sun:/Domingo/,wk:"semana",ash:function(d){return d+" depois das Cinzas";},oct:function(d){return d+" da oitava da Páscoa";},king:"34ª semana do Tempo Comum",ord:function(x){return x.replace(/º/g,"ª");}},
+    es:{p:"de la ",sun:/Domingo/,wk:"semana",ash:function(d){return d+" después del Miércoles de Ceniza";},oct:function(d){return d+" de la octava de Pascua";},king:"34.ª semana del Tiempo Ordinario",ord:function(x){return x.replace(/\.º|\.er/g,".ª");}},
+    en:{p:"of the ",sun:/Sunday/,wk:"Week",ash:function(d){return d+" after Ash Wednesday";},oct:function(d){return d+" of the Octave of Easter";},king:"34th Week in Ordinary Time",ord:function(x){return x;}}
+  };
+  function etichetta(lg,X,t){
+    var d=t[0],g=t[1],c=ET[lg];
+    if(!g||/\d/.test(d)||/santo|santa|santa$|Holy|Santa$/i.test(d)) return d;
+    var titoli=X.toc.map(function(r){return r[0];});
+    if(titoli.indexOf(g)<0) return d;
+    if(g===titoli[55]) return c.ash(d);
+    if(g===titoli[101]) return c.oct(d);
+    if(g===titoli[385]) return d+" "+c.p+c.king;
+    var n=c.ord(g.replace(/\s*\(.*\)\s*$/,"")).replace(c.sun,c.wk);
+    return d+" "+c.p+n;
+  }
   function voce(lg,i){var X=window.__TERZA&&window.__TERZA[lg]; if(!X||i==null||!X.h[i]) return null;
-    var t=X.toc[i],tit=t[0];
-    if(t[1]&&!/\d/.test(t[0])&&X.toc.some(function(r){return r[0]===t[1];})) tit=t[0]+" · "+t[1];
-    return {tit:tit,h:X.h[i]};}
+    return {tit:etichetta(lg,X,X.toc[i]),h:X.h[i]};}
   function riempi(){
     var el=document.querySelector("[data-terza] .v-tema"); if(!el) return;
     var lg=lingua; caricaLingua(lg,function(){
