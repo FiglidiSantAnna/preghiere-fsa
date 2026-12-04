@@ -12984,7 +12984,20 @@ window.addEventListener("beforeinstallprompt",e=>{
       if(v) return v;
     }
     const base = (VOCE[lingua]||["it"])[0].slice(0,2);
-    return vs.find(x=>x.lang && x.lang.toLowerCase().startsWith(base)) || null;
+    const b3 = {it:"ita",pt:"por",es:"spa",en:"eng"}[lingua]||base;
+    return vs.find(x=>x.lang && (x.lang.toLowerCase().startsWith(base) || x.lang.toLowerCase().startsWith(b3))) || null;
+  }
+  let tk = 0;   // gettone: ignora gli eventi di enunciati ormai annullati
+  function spezza(t){
+    const fr = (t.match(/[\s\S]+?(?:[.;:!?…»”]+(?=\s|$)|$)\s*/g)||[t]).map(x=>x.trim()).filter(Boolean), out = []; let cur = "";
+    for(const f of fr){
+      if(cur && (cur.length + f.length + 1) > 200){ out.push(cur); cur = f; }
+      else cur = cur ? cur+" "+f : f;
+    }
+    if(cur) out.push(cur);
+    const fin = [];
+    out.forEach(o=>{ while(o.length>260){ let k=o.lastIndexOf(" ",240); if(k<80)k=240; fin.push(o.slice(0,k)); o=o.slice(k+1); } if(o) fin.push(o); });
+    return fin;
   }
   const pulisci = s => (s||"").replace(/[✠❦†*]/g," ").replace(/\s+/g," ").trim();
 
@@ -13011,24 +13024,34 @@ window.addEventListener("beforeinstallprompt",e=>{
     b.classList.toggle("on", stato!=="fermo");
   }
   function ferma(){
-    stato="fermo"; idx=0; SS.cancel();
+    stato="fermo"; idx=0; tk++; SS.cancel();
     document.querySelectorAll(".tts-on").forEach(x=>x.classList.remove("tts-on"));
     bottoni();
   }
   function parla(){
     if(stato!=="legge" || idx>=blocchi.length){ if(idx>=blocchi.length) ferma(); return; }
     evidenzia();
-    const u = new SpeechSynthesisUtterance(pulisci(blocchi[idx].textContent));
+    const mio = ++tk, segs = spezza(pulisci(blocchi[idx].textContent));
     const v = voce();
-    if(v){ u.voice=v; u.lang=v.lang; } else { u.lang=(VOCE[lingua]||["it-IT"])[0]; }
-    u.rate = VEL[vi];
-    u.onend = ()=>{ if(stato==="legge"){ idx++; parla(); } };
-    u.onerror = ()=>{ if(stato==="legge"){ idx++; parla(); } };
-    SS.cancel(); SS.speak(u); bottoni();
+    function dici(k){
+      if(mio!==tk || stato!=="legge") return;
+      if(k>=segs.length){ idx++; parla(); return; }
+      const u = new SpeechSynthesisUtterance(segs[k]);
+      if(v){ u.voice=v; u.lang=v.lang; } else { u.lang=(VOCE[lingua]||["it-IT"])[0]; }
+      u.rate = VEL[vi];
+      u.onend = ()=>{ if(mio===tk) dici(k+1); };
+      u.onerror = e=>{ if(mio!==tk) return; if(e && (e.error==="interrupted"||e.error==="canceled")) return; dici(k+1); };
+      SS.speak(u);
+    }
+    SS.cancel(); bottoni();
+    setTimeout(()=>dici(0), 60);
   }
   function avvia(da){
-    if(!blocchi.length && !raccogli()) return;
-    if(!voce()){
+    if(!blocchi.length || !blocchi[0].isConnected){ idx=0; if(!raccogli()) return; }
+    const nv = (SS.getVoices()||[]).length;
+    const av0 = $b("tts-avviso");
+    if(voce() || !nv){ if(av0) av0.remove(); }
+    else {
       const testo = document.querySelector("#let-corpo .testo");
       let a = $b("tts-avviso");
       if(!a && testo){ a=document.createElement("div"); a.id="tts-avviso"; testo.parentNode.insertBefore(a, testo); }
@@ -13038,11 +13061,11 @@ window.addEventListener("beforeinstallprompt",e=>{
     stato = "legge"; parla();
   }
   function playPausa(){
-    if(stato==="legge"){ stato="pausa"; SS.cancel(); bottoni(); return; }   // riprende dal blocco corrente
+    if(stato==="legge"){ stato="pausa"; tk++; SS.cancel(); bottoni(); return; }   // riprende dal blocco corrente
     avvia(idx);
   }
   function salta(d){
-    if(!blocchi.length && !raccogli()) return;
+    if(!blocchi.length || !blocchi[0].isConnected){ idx=0; if(!raccogli()) return; }
     idx = Math.max(0, Math.min(idx + d, blocchi.length-1));
     if(stato==="legge"){ parla(); } else { evidenzia(); }
   }
