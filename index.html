@@ -12980,7 +12980,8 @@ window.addEventListener("beforeinstallprompt",e=>{
   function voce(){
     const vs = SS.getVoices()||[];
     for(const tag of (VOCE[lingua]||["it-IT"])){
-      const v = vs.find(x=>x.lang && x.lang.replace("_","-").toLowerCase()===tag.toLowerCase());
+      const l = vs.filter(x=>x.lang && x.lang.replace("_","-").toLowerCase()===tag.toLowerCase());
+      const v = l.find(x=>!/compact/i.test((x.voiceURI||"")+(x.name||""))) || l[0];
       if(v) return v;
     }
     const base = (VOCE[lingua]||["it"])[0].slice(0,2);
@@ -13039,12 +13040,14 @@ window.addEventListener("beforeinstallprompt",e=>{
       const u = new SpeechSynthesisUtterance(segs[k]);
       if(v){ u.voice=v; u.lang=v.lang; } else { u.lang=(VOCE[lingua]||["it-IT"])[0]; }
       u.rate = VEL[vi];
+      window.__ttsU = u;   // Safari/iOS: senza un riferimento l'enunciato può essere eliminato e onend non scatta mai
       u.onend = ()=>{ if(mio===tk) dici(k+1); };
       u.onerror = e=>{ if(mio!==tk) return; if(e && (e.error==="interrupted"||e.error==="canceled")) return; dici(k+1); };
       SS.speak(u);
     }
-    SS.cancel(); bottoni();
-    setTimeout(()=>dici(0), 60);
+    const occupato = SS.speaking || SS.pending;
+    if(occupato){ SS.cancel(); bottoni(); setTimeout(()=>dici(0), 60); }
+    else { bottoni(); dici(0); }   // subito, dentro il tocco dell'utente (richiesto da iPhone)
   }
   function avvia(da){
     if(!blocchi.length || !blocchi[0].isConnected){ idx=0; if(!raccogli()) return; }
