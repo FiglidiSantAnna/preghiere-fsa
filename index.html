@@ -827,7 +827,6 @@ function pensieroCard(){
   const testo=(it.t[lingua]||it.t.it);
   return `<div class="pensiero" data-pensieri="${m}">
     <div class="p-eti">${t.pensiero}</div>
-    ${F? `<div class="p-tema">${(F.festa_ml&&F.festa_ml[lingua])||F.festa}</div>` : ""}
     <div class="p-testo">«${testo}»</div>
     <div class="p-fonte">— ${it.f}</div>
     <div class="p-apri">${t.pensiero_tutto} ⟶</div>
