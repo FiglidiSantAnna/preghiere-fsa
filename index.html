@@ -631,10 +631,10 @@ Object.assign(I18N.it,{fav:"Preferiti",fav_vuoto:"Nessun preferito. Apri una pre
 Object.assign(I18N.pt,{fav:"Favoritos",fav_vuoto:"Nenhum favorito. Abra uma oração e toque em ☆ para salvá-la.",copiato:"Texto copiado."});
 Object.assign(I18N.en,{fav:"Favorites",fav_vuoto:"No favorites yet. Open a prayer and tap ☆ to save it.",copiato:"Text copied to clipboard."});
 Object.assign(I18N.es,{fav:"Favoritos",fav_vuoto:"Sin favoritos. Abre una oración y toca ☆ para guardarla.",copiato:"Texto copiado."});
-Object.assign(I18N.it,{pensiero:"Pensiero del giorno",pensiero_presto:"In preparazione.",bozza:"bozza · da confermare",bozza:"rascunho · a confirmar",bozza:"draft · to confirm",bozza:"borrador · por confirmar",pensiero_tutto:"Tutto il mese"});
-Object.assign(I18N.pt,{pensiero:"Pensamento do dia",pensiero_presto:"Em preparação.",pensiero_tutto:"Todo o mês"});
-Object.assign(I18N.en,{pensiero:"Thought of the day",pensiero_presto:"Coming soon.",pensiero_tutto:"The whole month"});
-Object.assign(I18N.es,{pensiero:"Pensamiento del día",pensiero_presto:"En preparación.",pensiero_tutto:"Todo el mes"});
+Object.assign(I18N.it,{pensiero:"Pensiero del giorno",pensiero_presto:"In preparazione.",bozza:"bozza · da confermare",pensiero_tutto:"Tutto il mese"});
+Object.assign(I18N.pt,{pensiero:"Pensamento do dia",pensiero_presto:"Em preparação.",bozza:"rascunho · a confirmar",pensiero_tutto:"Todo o mês"});
+Object.assign(I18N.en,{pensiero:"Thought of the day",pensiero_presto:"Coming soon.",bozza:"draft · to confirm",pensiero_tutto:"The whole month"});
+Object.assign(I18N.es,{pensiero:"Pensamiento del día",pensiero_presto:"En preparación.",bozza:"borrador · por confirmar",pensiero_tutto:"Todo el mes"});
 const LINGUE = ["it","pt","en","es"];
 
 const FUI = {
@@ -12576,11 +12576,13 @@ body.notte #fsa-guida .gnext{background:var(--oro);color:#151a24;border-color:va
 
   /* ---------- 3. Guida al primo avvio ---------- */
   var KG="fsa-guida-vista", passo=0;
+  var VT={it:"▶  Guarda il video della guida",pt:"▶  Assistir ao vídeo do guia",es:"▶  Ver el vídeo de la guía",en:"▶  Watch the video guide"};
   var ov=document.createElement("div"); ov.id="fsa-guida"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true");
   document.body.appendChild(ov);
   function disegna(){
     var s=L(), n=3, k=passo+1;
     ov.innerHTML='<div class="gbox"><div class="gcroce">✠</div><h2>'+s["t"+k]+'</h2><div class="gtxt">'+s["g"+k]+'</div>'+
+      (passo===0&&window.__videoOk&&window.__videoOk()?'<button type="button" class="fsa-vbtn" data-fsa-video="1">'+esc(VT[(typeof lingua!=="undefined"&&VT[lingua])?lingua:"it"])+'</button>':'')+
       '<div class="gdots">'+[0,1,2].map(function(i){return '<i class="'+(i===passo?'on':'')+'"></i>';}).join("")+'</div>'+
       '<div class="gbtn"><button type="button" class="gskip" data-g="skip">'+esc(s.salta)+'</button>'+
       '<button type="button" class="gnext" data-g="next">'+esc(passo===n-1?s.inizia:s.avanti)+'</button></div></div>';
@@ -12602,7 +12604,7 @@ body.notte #fsa-guida .gnext{background:var(--oro);color:#151a24;border-color:va
   var _vo=window.vOggi;
   window.vOggi=function(){
     var h=_vo.apply(this,arguments);
-    return h+riprendiHtml()+'<button type="button" class="fsa-guida-link" data-fsa-guida="1">'+esc(L().guida)+'</button>';
+    return h+riprendiHtml()+'<button type="button" class="fsa-guida-link" data-fsa-guida="1">'+esc(L().guida)+'</button>'+(window.__videoOk&&window.__videoOk()?'<button type="button" class="fsa-guida-link" data-fsa-video="1" style="margin-top:-14px">'+esc(VT[(typeof lingua!=="undefined"&&VT[lingua])?lingua:"it"])+'</button>':'');
   };
   document.addEventListener("click",function(ev){
     var t=ev.target;
@@ -12622,6 +12624,35 @@ body.notte #fsa-guida .gnext{background:var(--oro);color:#151a24;border-color:va
 })();
 </script>
 
+<style id="fsa-video-css">
+.fsa-vbtn{display:block;width:100%;margin:14px 0 0;padding:12px 16px;font-family:inherit;font-size:15px;color:var(--blu);background:transparent;border:1px solid var(--oro);border-radius:999px;cursor:pointer}
+#fsa-video{position:fixed;inset:0;z-index:2147483200;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,15,30,.94);padding:12px}
+#fsa-video.on{display:flex}
+#fsa-video video{max-width:100%;max-height:calc(100vh - 84px);border-radius:10px;background:#000}
+#fsa-video button{margin-top:12px;padding:10px 26px;font-family:inherit;font-size:15px;color:#fff;background:transparent;border:1px solid var(--oro);border-radius:999px;cursor:pointer}
+</style>
+<script id="fsa-video">
+(function(){
+  "use strict";
+  var LINGUE=["it"]; /* lingue con video disponibile: aggiungere pt, es, en quando pronti */
+  window.__videoOk=function(){ var l=(typeof lingua!=="undefined")?lingua:"it"; return LINGUE.indexOf(l)>=0; };
+  var CH={it:"Chiudi",pt:"Fechar",es:"Cerrar",en:"Close"};
+  var ov=document.createElement("div"); ov.id="fsa-video"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true");
+  document.body.appendChild(ov);
+  function chiudi(){ var v=ov.querySelector("video"); if(v){ try{v.pause();}catch(e){} v.removeAttribute("src"); try{v.load();}catch(e){} } ov.innerHTML=""; ov.classList.remove("on"); }
+  function apri(){
+    var l=(typeof lingua!=="undefined"&&LINGUE.indexOf(lingua)>=0)?lingua:"it";
+    ov.innerHTML='<video controls playsinline preload="metadata" src="video/guida-'+l+'.mp4"></video><button type="button" data-v="x">'+CH[l]+'</button>';
+    ov.classList.add("on");
+    var v=ov.querySelector("video"); try{ v.play(); }catch(e){}
+  }
+  ov.addEventListener("click",function(ev){ if(ev.target.closest("[data-v]")||ev.target===ov) chiudi(); });
+  document.addEventListener("click",function(ev){
+    if(ev.target.closest&&ev.target.closest("[data-fsa-video]")){ ev.stopPropagation(); ev.preventDefault(); apri(); }
+  },true);
+  try{ render(); }catch(e){}
+})();
+</script>
 <style id="fsa-novita2-css">
 .let-top{flex-wrap:wrap;row-gap:8px;gap:6px 6px}
 .let-top button{padding:5px 10px}

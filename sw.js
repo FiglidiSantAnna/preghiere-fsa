@@ -1,5 +1,5 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
-const CACHE="preghiere-fsa-v15";
+const CACHE="preghiere-fsa-v16";
 const FILES=["./","./index.html","./manifest.json","./terza-it.js","./terza-pt.js","./terza-es.js","./terza-en.js",
  "./icons/icon-72.png","./icons/icon-96.png","./icons/icon-128.png","./icons/icon-144.png",
  "./icons/icon-152.png","./icons/icon-167.png","./icons/icon-180.png","./icons/icon-192.png",
@@ -13,6 +13,7 @@ self.addEventListener("activate",e=>{
 self.addEventListener("fetch",e=>{
   if(e.request.method!=="GET") return;
   const url=new URL(e.request.url);
+  if(url.pathname.endsWith(".mp4")) return; // video: sempre dalla rete (servono le richieste a intervalli)
   const isPagina = e.request.mode==="navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
   if(isPagina){
     // pagina principale: file ormai molto pesante (16+ MB), quindi si apre
