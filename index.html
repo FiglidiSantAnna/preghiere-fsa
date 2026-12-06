@@ -12634,7 +12634,7 @@ body.notte #fsa-guida .gnext{background:var(--oro);color:#151a24;border-color:va
 <script id="fsa-video">
 (function(){
   "use strict";
-  var LINGUE=["it"]; /* lingue con video disponibile: aggiungere pt, es, en quando pronti */
+  var LINGUE=["it","pt","es","en"]; /* lingue con video disponibile: aggiungere pt, es, en quando pronti */
   window.__videoOk=function(){ var l=(typeof lingua!=="undefined")?lingua:"it"; return LINGUE.indexOf(l)>=0; };
   var CH={it:"Chiudi",pt:"Fechar",es:"Cerrar",en:"Close"};
   var ov=document.createElement("div"); ov.id="fsa-video"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true");
